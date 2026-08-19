@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SkyAgentic — What I Learned About Agent Frameworks</title>
+<style>
+:root{
+  --bg:#07111f; --panel:#0d1b2a; --panel2:#11263a; --ink:#eef6ff; --muted:#9fb2c7;
+  --cyan:#5eead4; --blue:#60a5fa; --violet:#a78bfa; --amber:#fbbf24; --red:#fb7185;
+  --green:#34d399; --line:#20364e;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#122d47 0,transparent 30%),var(--bg);color:var(--ink);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.58}
+a{color:var(--cyan)} .wrap{max-width:1180px;margin:auto;padding:28px 20px 80px}
+.hero{padding:48px 0 26px}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-size:12px}
+h1{font-size:clamp(38px,6vw,70px);line-height:1.04;margin:10px 0 16px;max-width:1000px}
+h2{font-size:31px;margin:54px 0 18px} h3{font-size:23px;margin:0 0 10px} h4{font-size:16px;margin:18px 0 8px;color:#dce9f7}
+.lead{font-size:20px;color:#c6d5e5;max-width:920px}
+.nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.nav a{background:#0d2236;border:1px solid var(--line);padding:8px 12px;border-radius:999px;text-decoration:none;color:#d8e8f8;font-size:13px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:linear-gradient(180deg,rgba(19,38,58,.96),rgba(10,27,43,.97));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.16)}
+.framework{margin:18px 0 24px}.framework .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.badge{display:inline-block;padding:5px 9px;border-radius:999px;background:#102b38;color:#8ef0df;border:1px solid #1d5059;font-size:12px;font-weight:800}
+.badge.alt{background:#2b2410;color:#ffd76b;border-color:#66531c}.badge.blue{background:#102b48;color:#8bc5ff;border-color:#214d74}
+.muted{color:var(--muted)} .plain{font-size:17px;color:#d8e6f4}
+.note{padding:15px;border-radius:14px;background:#0b2232;border:1px solid #23405c}
+.opinion{border-left:4px solid var(--cyan);padding:16px 18px;background:#0a2230;border-radius:0 14px 14px 0}
+.watch{border-left-color:var(--amber)}
+table{width:100%;border-collapse:collapse;background:#0c1c2b;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{padding:12px 11px;border-bottom:1px solid #183048;text-align:left;vertical-align:top} th{color:#bcd0e5;background:#10253a;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:none}.rank{font-weight:900;font-size:20px}.score{color:var(--cyan);font-weight:800}
+.diagram{background:#081827;border:1px solid var(--line);border-radius:18px;padding:18px;overflow:auto}
+ul{margin:8px 0;padding-left:20px}.pattern{display:grid;grid-template-columns:48px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid #183048}.pattern:last-child{border-bottom:none}
+.pattern-num{font-size:25px;font-weight:900;color:var(--cyan)}
+.pattern strong{font-size:18px}.why{margin-top:9px;color:#d8e7f4}.mini{font-size:13px;color:var(--muted)}
+.callout{padding:18px;border-radius:16px;background:linear-gradient(90deg,#122c43,#172445);border:1px solid #294968}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}.yes,.no{padding:14px;border-radius:13px}.yes{background:#0d2b28}.no{background:#2b1720}
+footer{margin-top:60px;color:#8ea4bb;font-size:13px;border-top:1px solid var(--line);padding-top:24px}
+@media(max-width:820px){.g2,.g3,.compare{grid-template-columns:1fr}.framework .top{display:block}.wrap{padding:18px 14px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero">
+<div class="eyebrow">SkyAgentic research · explained simply</div>
+<h1>Agent Frameworks and Design Patterns</h1>
+<p class="lead">I started with one question: if agents are running important business processes at scale, which framework gives us enough control, reliability, visibility, and freedom to actually trust it?</p>
+<div class="nav">
+<a href="#bigidea">What I noticed</a><a href="#frameworks">Frameworks explained</a><a href="#patterns">Design patterns explained</a><a href="#ranking">Ranking</a><a href="#architecture">My architecture view</a>
+</div>
+</section>
+
+<section id="bigidea">
+<h2>What I noticed across all of them</h2>
+<div class="grid g3">
+<div class="card"><h3>1. “Agent framework” means different things</h3><p class="plain">Some tools mainly help an AI decide what to do next. Others are closer to real workflow engines that can pause, resume, recover, retry, and survive failures.</p></div>
+<div class="card"><h3>2. The hard part is not making the agent smart</h3><p class="plain">The hard part is knowing where it is, what already happened, whether an action is safe to repeat, who approved it, and how to continue after something breaks.</p></div>
+<div class="card"><h3>3. Enterprise changes the ranking</h3><p class="plain">CrewAI or OpenAI Agents SDK can feel easier for a demo. But when I think about thousands of long-running workflows, durability and state become much more important than simplicity.</p></div>
+</div>
+<div class="opinion" style="margin-top:18px"><strong>My biggest takeaway:</strong> SkyAgentic should not just be “an agent builder.” It should sit above the framework and own the enterprise layer: identity, policy, approvals, audit logs, observability, cost, deployment, and lifecycle management.</div>
+</section>
+
+<section id="frameworks">
+<h2>Frameworks — what they are, what I noticed, and my opinion</h2>
+
+<div class="card framework">
+<div class="top"><div><span class="badge">My current favorite</span><h3>LangGraph</h3></div><div class="score">9.2/10</div></div>
+<p class="plain"><strong>What it is:</strong> LangGraph is a framework for building agents as explicit graphs. A graph is basically a map of steps: one node does something, then the workflow moves to another node based on rules or state.</p>
+<div class="diagram"><strong>Simple mental model</strong><br><br>User → Understand → Plan → Use Tool → Check Result → Human Approval? → Continue → Finish</div>
+<h4>What I noticed</h4>
+<ul><li>It treats state as a first-class concept instead of just keeping a chat history.</li><li>It can checkpoint the workflow so we know where the agent was before a pause or failure.</li><li>Human approval fits naturally into the graph.</li><li>It is easier to inspect what happened because the workflow is explicit.</li></ul>
+<h4>Key point</h4>
+<p>For SkyAgentic, I like that LangGraph makes the agent less of a black box. We can show an enterprise customer exactly which step ran, what state existed, where approval happened, and where the workflow is now.</p>
+<div class="compare"><div class="yes"><strong>Pros</strong><ul><li>Strong state model</li><li>Good pause/resume</li><li>Excellent HITL</li><li>Cloud/provider neutral</li><li>Strong observability ecosystem</li></ul></div><div class="no"><strong>Cons</strong><ul><li>Not very beginner-friendly</li><li>Graph/state concepts take time to learn</li><li>Some production capabilities are tied to LangSmith ecosystem</li><li>Long-running workflow evolution is not as mature as Temporal</li></ul></div></div>
+<div class="opinion"><strong>My opinion:</strong> If I want one integrated framework to start SkyAgentic with, this is still the easiest one for me to defend. It gives a strong balance between enterprise control and developer usability.</div>
+</div>
+
+<div class="card framework">
+<div class="top"><div><span class="badge alt">Durability-first</span><h3>Pydantic AI + Temporal</h3></div><div class="score">9.1/10</div></div>
+<p class="plain"><strong>What it is:</strong> Pydantic AI handles the AI-agent layer. Temporal is a durable workflow engine underneath it. Temporal does not make the AI smarter; it makes the business process reliable.</p>
+<div class="diagram">Pydantic AI = agent intelligence<br>Temporal = workflow memory + retries + recovery + execution history<br>SkyAgentic = governance + control plane</div>
+<h4>What I noticed</h4>
+<ul><li>This architecture separates “what the AI decides” from “how the workflow survives.”</li><li>Temporal is designed around workflows that may run for hours, days, or months.</li><li>If a worker crashes, the workflow can recover from its recorded history.</li><li>Versioning and safe workflow evolution are much more central here than in typical agent frameworks.</li></ul>
+<h4>Key point</h4>
+<p>The important difference is that Temporal behaves more like serious distributed systems infrastructure than an AI framework. That is exactly why it becomes attractive when agents start controlling important business processes.</p>
+<div class="compare"><div class="yes"><strong>Pros</strong><ul><li>Excellent failure recovery</li><li>Strong retry model</li><li>Strong workflow evolution/versioning story</li><li>Cloud neutral</li><li>Clean architecture separation</li></ul></div><div class="no"><strong>Cons</strong><ul><li>More things to learn</li><li>More infrastructure to operate</li><li>More integration work</li><li>Less friendly for someone who just wants to build an agent quickly</li></ul></div></div>
+<div class="opinion"><strong>My opinion:</strong> I think this may actually be the stronger long-term architecture if SkyAgentic becomes mission-critical infrastructure. The reason I do not automatically put it above LangGraph is engineering complexity, not technical weakness.</div>
+</div>
+
+<div class="card framework">
+<div class="top"><div><span class="badge blue">Simple and productive</span><h3>CrewAI</h3></div><div class="score">7.8/10</div></div>
+<p class="plain"><strong>What it is:</strong> CrewAI makes it easy to organize multiple agents as a team. Each agent can have a role, and a Crew or Flow coordinates the work.</p>
+<div class="diagram">Researcher → Analyst → Writer → Reviewer</div>
+<h4>What I noticed</h4>
+<ul><li>It is one of the easiest frameworks to explain to someone new to agentic systems.</li><li>The “team of agents” model feels intuitive.</li><li>CrewAI Flows now give it more serious workflow features such as state, routing, persistence, and HITL.</li></ul>
+<h4>Key point</h4>
+<p>The problem is not that CrewAI is weak. The problem is that for mission-critical workflows, I trust explicit durable workflow infrastructure more than a framework whose biggest strength is developer simplicity.</p>
+<div class="opinion"><strong>My opinion:</strong> Great for internal automation, research, sales, marketing, and many multi-agent workflows. I would be more cautious using it as the deepest foundation for highly sensitive enterprise processes.</div>
+</div>
+
+<div class="card framework">
+<div class="top"><div><span class="badge blue">Best simple SDK</span><h3>OpenAI Agents SDK</h3></div><div class="score">8.1/10</div></div>
+<p class="plain"><strong>What it is:</strong> A lightweight SDK for building agents using tools, handoffs, guardrails, sessions, human approvals, and tracing.</p>
+<h4>What I noticed</h4>
+<ul><li>It keeps the abstraction simple.</li><li>It is very easy to understand compared with graph-heavy frameworks.</li><li>It works well when the main problem is building the agent itself.</li><li>For long-running durability, it can be paired with systems like Temporal or Dapr.</li></ul>
+<h4>Key point</h4>
+<p>I see it more as a strong agent-building layer than a complete enterprise execution foundation.</p>
+<div class="opinion"><strong>My opinion:</strong> I would happily use it inside SkyAgentic for some agents. I would not currently make the entire SkyAgentic control architecture depend only on it.</div>
+</div>
+
+<div class="card framework">
+<div class="top"><div><span class="badge blue">Cloud-provider group</span><h3>Microsoft Agent Framework, Google ADK, AWS Strands</h3></div><div class="score">8.5–8.7/10</div></div>
+<p class="plain"><strong>What they are:</strong> All three are serious agent frameworks backed by major cloud providers. They support enterprise concepts such as workflows, tools, state, deployment, identity, observability, and managed runtimes.</p>
+<h4>What I noticed</h4>
+<p>The common issue is not that they only work on their own clouds. That would be inaccurate. The real issue is that their strongest enterprise advantages appear when we also adopt the surrounding cloud ecosystem.</p>
+<div class="grid g3">
+<div class="note"><strong>Microsoft</strong><br>Most attractive with Azure, Foundry, Entra ID, Microsoft 365, Azure monitoring and hosting.</div>
+<div class="note"><strong>Google</strong><br>Most attractive with Agent Runtime, Cloud Run, GKE, Google identity and monitoring.</div>
+<div class="note"><strong>AWS</strong><br>Most attractive with Bedrock, AgentCore, IAM, CloudWatch and AWS runtime infrastructure.</div>
+</div>
+<h4>Key point</h4>
+<p>The SDK may be portable, but the platform can slowly become dependent on one provider's identity, runtime, monitoring, security, and deployment services.</p>
+<div class="opinion"><strong>My opinion:</strong> If SkyAgentic were an Azure-only, GCP-only, or AWS-only product, I would seriously consider the matching framework. But SkyAgentic should ideally sit above all three clouds, so I prefer a more neutral foundation.</div>
+</div>
+
+<div class="card framework">
+<div class="top"><div><span class="badge alt">Watchlist</span><h3>Dapr Agents + Workflows</h3></div><div class="score">8.3/10</div></div>
+<p class="plain"><strong>What it is:</strong> Dapr Agents combines agent behavior with Dapr's durable workflow infrastructure. It is designed to give agents stateful, resumable, event-driven execution.</p>
+<h4>What I noticed</h4>
+<ul><li>Architecturally it sits between LangGraph and Temporal.</li><li>It gives us durable workflows without forcing us into one cloud.</li><li>Human-in-the-loop and long-running execution fit naturally.</li><li>The concern is maturity of the agent layer, not the idea itself.</li></ul>
+<div class="opinion watch"><strong>My opinion:</strong> This is the framework I would keep watching. I would prototype it, but I would not bet SkyAgentic's entire foundation on it until the agent ecosystem and production evidence are stronger.</div>
+</div>
+
+<div class="card framework">
+<div class="top"><div><h3>Other serious frameworks</h3></div></div>
+<table>
+<tr><th>Framework</th><th>What I understood</th><th>My opinion</th></tr>
+<tr><td><strong>Agno</strong></td><td>Tries to provide more of a full platform: agents, teams, workflows, database state and AgentOS/control plane.</td><td>Interesting because it thinks beyond the SDK, but I want more large-scale proof before using it as the core.</td></tr>
+<tr><td><strong>Mastra</strong></td><td>Strong TypeScript-first framework with workflows, persistence, branching, suspend/resume and observability.</td><td>Very interesting if SkyAgentic becomes heavily TypeScript-native.</td></tr>
+<tr><td><strong>LlamaIndex Workflows</strong></td><td>Strong event-driven workflows around data, retrieval, documents and knowledge systems.</td><td>Excellent if the agent problem is mostly RAG/data. Less compelling as the universal runtime for everything.</td></tr>
+<tr><td><strong>Haystack</strong></td><td>Strong data and retrieval heritage with agents layered onto pipeline concepts.</td><td>Useful for enterprise knowledge and retrieval use cases, but not my first choice for the platform core.</td></tr>
+<tr><td><strong>AutoGen / Semantic Kernel</strong></td><td>Important historically, but Microsoft is moving toward Agent Framework as the strategic successor.</td><td>I would not start a new SkyAgentic architecture on them.</td></tr>
+</table>
+</div>
+</section>
+
+<section id="patterns">
+<h2>Agentic design patterns — what they actually mean</h2>
+<p class="lead">These are not frameworks. They are reusable ways of organizing agent behavior inside a framework.</p>
+<div class="card">
+<div class="pattern"><div class="pattern-num">1</div><div><strong>Human-in-the-loop</strong><div class="why">What it is: the workflow pauses before a sensitive action and waits for a person.</div><div class="mini">Why I rank it high: enterprise AI should not automatically perform every high-risk action.</div><div class="opinion">My view: almost mandatory for SkyAgentic.</div></div></div>
+<div class="pattern"><div class="pattern-num">2</div><div><strong>Retry / Recovery</strong><div class="why">What it is: the system knows what to do when tools, APIs, networks, or workers fail.</div><div class="mini">What I noticed: this is where real enterprise systems separate from demos.</div><div class="opinion">My view: mandatory. Without it, I would not trust agents with real business processes.</div></div></div>
+<div class="pattern"><div class="pattern-num">3</div><div><strong>Tool-use</strong><div class="why">What it is: the agent can call databases, APIs, CRM, email, payment systems and internal services.</div><div class="mini">What I noticed: without tools, the agent mostly talks; with tools, it actually works.</div><div class="opinion">My view: core SkyAgentic capability.</div></div></div>
+<div class="pattern"><div class="pattern-num">4</div><div><strong>Supervisor–Worker</strong><div class="why">What it is: one agent coordinates specialized worker agents.</div><div class="mini">Example: supervisor sends research to one worker and finance analysis to another.</div><div class="opinion">My view: useful for complex multi-agent systems because it gives us a clear coordination point.</div></div></div>
+<div class="pattern"><div class="pattern-num">5</div><div><strong>Router</strong><div class="why">What it is: decides which agent, workflow, model, or tool should receive the task.</div><div class="mini">Example: billing request → finance agent; technical request → support agent.</div><div class="opinion">My view: very important when SkyAgentic hosts many different agents.</div></div></div>
+<div class="pattern"><div class="pattern-num">6</div><div><strong>Planner–Executor</strong><div class="why">What it is: one stage creates a plan and another executes it.</div><div class="mini">What I noticed: useful for complex work, but not every simple task needs a planner.</div><div class="opinion">My view: strong pattern, but use selectively.</div></div></div>
+<div class="pattern"><div class="pattern-num">7</div><div><strong>Memory-augmented agent</strong><div class="why">What it is: keeps useful context across steps, sessions, or users.</div><div class="mini">Important distinction: memory is not the same as durable workflow state.</div><div class="opinion">My view: important, but memory must be controlled carefully because stale or incorrect memory can create risk.</div></div></div>
+<div class="pattern"><div class="pattern-num">8</div><div><strong>Sequential workflow</strong><div class="why">What it is: steps happen in a fixed order.</div><div class="mini">Example: verify customer → check policy → request approval → execute.</div><div class="opinion">My view: underrated. Enterprise systems often benefit from predictable workflows more than “free-form autonomy.”</div></div></div>
+<div class="pattern"><div class="pattern-num">9</div><div><strong>Parallel workflow</strong><div class="why">What it is: independent tasks run at the same time.</div><div class="mini">Example: research competitors, pricing and customers simultaneously.</div><div class="opinion">My view: useful mainly for latency and throughput.</div></div></div>
+<div class="pattern"><div class="pattern-num">10</div><div><strong>Critic / Reviewer</strong><div class="why">What it is: one agent produces work; another checks it.</div><div class="mini">Good for compliance, accuracy and sensitive outputs.</div><div class="opinion">My view: very useful where mistakes are expensive.</div></div></div>
+<div class="pattern"><div class="pattern-num">11</div><div><strong>Event-driven agent</strong><div class="why">What it is: an event automatically starts a workflow.</div><div class="mini">Example: new claim submitted → agent starts.</div><div class="opinion">My view: important because real enterprise automation is usually triggered by events, not chat messages.</div></div></div>
+<div class="pattern"><div class="pattern-num">12</div><div><strong>ReAct</strong><div class="why">What it is: reason → act → observe → reason again.</div><div class="mini">What I noticed: very useful inside an agent, but too open-ended to be the whole business workflow.</div><div class="opinion">My view: use inside controlled boundaries.</div></div></div>
+<div class="pattern"><div class="pattern-num">13</div><div><strong>Multi-agent collaboration</strong><div class="why">What it is: agents communicate and work together.</div><div class="mini">What I noticed: this is attractive in demos, but it can add complexity quickly.</div><div class="opinion">My view: use when specialization actually helps, not because “more agents” sounds advanced.</div></div></div>
+<div class="pattern"><div class="pattern-num">14</div><div><strong>Reflection</strong><div class="why">What it is: the agent reviews and improves its own output.</div><div class="mini">Useful for quality, but increases tokens, latency and cost.</div><div class="opinion">My view: helpful for selected tasks, not a default requirement.</div></div></div>
+<div class="pattern"><div class="pattern-num">15</div><div><strong>Hierarchical agents</strong><div class="why">What it is: agents are arranged like an organization with managers, team leads and workers.</div><div class="mini">Useful when coordination becomes very large.</div><div class="opinion">My view: probably unnecessary early in SkyAgentic.</div></div></div>
+</div>
+</section>
+
+<section id="ranking">
+<h2>My ranking after understanding what each one is good at</h2>
+<table>
+<tr><th>#</th><th>Framework</th><th>Why it ranks here</th></tr>
+<tr><td class="rank">1</td><td><strong>LangGraph</strong></td><td>Best overall balance of control, state, HITL, visibility and usability.</td></tr>
+<tr><td class="rank">2</td><td><strong>Pydantic AI + Temporal</strong></td><td>Strongest durability-first architecture, but requires more engineering.</td></tr>
+<tr><td class="rank">3</td><td><strong>Microsoft Agent Framework</strong></td><td>Excellent enterprise option when Microsoft/Azure is already the environment.</td></tr>
+<tr><td class="rank">4</td><td><strong>Google ADK</strong></td><td>Strong state/workflow model and attractive Google deployment story.</td></tr>
+<tr><td class="rank">5</td><td><strong>AWS Strands + AgentCore</strong></td><td>Excellent AWS-native operational story, but more ecosystem dependence.</td></tr>
+<tr><td class="rank">6</td><td><strong>Dapr Agents</strong></td><td>Very interesting architecture; still needs more maturity.</td></tr>
+<tr><td class="rank">7</td><td><strong>OpenAI Agents SDK</strong></td><td>Excellent simple agent SDK, but not the full execution/control layer by itself.</td></tr>
+<tr><td class="rank">8</td><td><strong>CrewAI</strong></td><td>Very easy to use; I rank reliability/control above simplicity for SkyAgentic.</td></tr>
+<tr><td class="rank">9</td><td><strong>Agno</strong></td><td>Interesting full-platform thinking, but less battle-tested.</td></tr>
+<tr><td class="rank">10</td><td><strong>Mastra</strong></td><td>Strong TypeScript-first contender.</td></tr>
+<tr><td class="rank">11</td><td><strong>LlamaIndex Workflows</strong></td><td>Excellent for data/RAG-heavy agents, more specialized.</td></tr>
+</table>
+</section>
+
+<section id="architecture">
+<h2>What I think SkyAgentic should actually own</h2>
+<div class="diagram">
+<svg viewBox="0 0 1000 430" width="100%">
+<rect x="300" y="20" width="400" height="64" rx="18" fill="#145b6b"/><text x="500" y="59" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">SKYAGENTIC</text>
+<text x="500" y="106" text-anchor="middle" font-size="14" fill="#9fb2c7">The product value should live here</text>
+<rect x="250" y="125" width="500" height="65" rx="15" fill="#112a40" stroke="#2d506c"/>
+<text x="500" y="150" text-anchor="middle" font-size="17" font-weight="700" fill="#eef6ff">Identity · Policy · Audit · Approvals · Cost · Lifecycle · Observability</text>
+<text x="500" y="176" text-anchor="middle" font-size="14" fill="#b8cada">Cross-cloud deployment and governance</text>
+<line x1="500" y1="190" x2="500" y2="225" stroke="#5eead4" stroke-width="3"/>
+<rect x="70" y="230" width="250" height="78" rx="15" fill="#10263b" stroke="#31506b"/><text x="195" y="260" text-anchor="middle" font-size="19" font-weight="700">Agent framework</text><text x="195" y="286" text-anchor="middle" font-size="14">LangGraph / Pydantic AI / SDK</text>
+<rect x="375" y="230" width="250" height="78" rx="15" fill="#10263b" stroke="#31506b"/><text x="500" y="260" text-anchor="middle" font-size="19" font-weight="700">Workflow durability</text><text x="500" y="286" text-anchor="middle" font-size="14">Temporal / Dapr / checkpoints</text>
+<rect x="680" y="230" width="250" height="78" rx="15" fill="#10263b" stroke="#31506b"/><text x="805" y="260" text-anchor="middle" font-size="19" font-weight="700">Tools & data</text><text x="805" y="286" text-anchor="middle" font-size="14">CRM · APIs · DB · Email · MCP</text>
+<rect x="150" y="350" width="700" height="60" rx="16" fill="#17213d" stroke="#4c4b82"/><text x="500" y="386" text-anchor="middle" font-size="17">AWS · Azure · GCP · Private Cloud · Kubernetes · On-Prem</text>
+</svg>
+</div>
+<div class="opinion"><strong>My opinion:</strong> I would deliberately make the framework replaceable. If SkyAgentic becomes valuable only because we picked LangGraph or Temporal, we built the wrong product. The durable competitive advantage should be the layer that lets enterprises deploy, govern, monitor and control agents regardless of which framework they use underneath.</div>
+</section>
+
+
+
+<footer>SkyAgentic framework research · plain-language interpretation and architectural opinion · August 2026</footer>
+</div>
+</body>
+</html>
